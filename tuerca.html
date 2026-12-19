@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tuerca y los colores robados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd400,#1b1a17);--paper:light-dark(#fff,#f4f1e8);--ink:#111;--edge:light-dark(#111,#000);--red:#e63b2e;--blue:#1f6fd1;--fill:light-dark(rgba(31,111,209,.35),rgba(31,111,209,.5))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 18px/1.45 "Comic Neue","Comic Sans MS",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;flex-wrap:wrap}
+h1{font:400 clamp(26px,4vw,40px)/1.05 Bangers,Impact,sans-serif;letter-spacing:.03em;margin:0;color:light-dark(#111,#ffd400)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools button{font:700 16px "Comic Neue",sans-serif;min-height:44px;padding:8px 14px;border:3px solid var(--edge);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}
+.tools button:focus-visible,.choice:focus-visible{outline:4px solid var(--red);outline-offset:4px}
+main{flex:1;display:flex;flex-direction:column;gap:clamp(16px,3vh,32px);padding:8px clamp(12px,3vw,40px) clamp(16px,3vh,32px);max-width:1400px;width:100%;margin:0 auto}
+.panel{position:relative;background:var(--paper);border:5px solid var(--edge);box-shadow:8px 8px 0 var(--edge);padding:clamp(18px,3vw,36px);flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:16px;transition:filter .6s}
+.panel.gris{filter:grayscale(1)}
+.cap{align-self:flex-start;background:#ffd400;border:3px solid #111;padding:4px 12px;font:400 clamp(20px,2.6vw,28px)/1.1 Bangers,Impact,sans-serif;letter-spacing:.04em;color:#111}
+.txt{font-size:clamp(22px,2.6vw,32px);line-height:1.35;margin:0;max-width:62ch;color:#111}
+.say{position:relative;align-self:flex-start;max-width:52ch;background:#fff;border:4px solid #111;border-radius:28px;padding:12px 22px;font-size:clamp(21px,2.4vw,30px);color:#111}
+.say::after{content:"";position:absolute;left:36px;bottom:-22px;border:12px solid transparent;border-top:18px solid #111}
+.say b{color:var(--red)}
+.fin{font:400 clamp(36px,6vw,64px)/1 Bangers,Impact,sans-serif;color:var(--red);letter-spacing:.04em}
+.choices{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:clamp(48px,10vw,160px);min-height:clamp(160px,32vh,340px)}
+.choice{position:relative;overflow:hidden;border:6px solid var(--edge);border-radius:24px;background:var(--paper);color:#111;font:400 clamp(26px,3.6vw,46px)/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;padding:20px;cursor:pointer;box-shadow:8px 8px 0 var(--edge);display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:nth-child(1){background:#fff}
+.choice:nth-child(2){background:#dff0ff}
+.choice .bar{position:absolute;inset:0;width:0;background:var(--fill);pointer-events:none}
+.choice span{position:relative}
+.choice.hot{border-color:var(--red)}
+.choice.go{background:#ffd400}
+.ajustes{display:none;background:var(--paper);border:4px solid var(--edge);border-radius:14px;padding:14px 18px;color:#111;gap:12px;flex-wrap:wrap;align-items:center}
+.ajustes.open{display:flex}
+.ajustes button{font:700 18px "Comic Neue",sans-serif;min-height:54px;min-width:70px;padding:8px 16px;border:3px solid #111;border-radius:10px;background:#fff;color:#111;cursor:pointer}
+.ajustes button[aria-pressed=true]{background:#111;color:#ffd400}
+.ajustes p{margin:0;width:100%;font-size:15px}
+.note{font-size:14px;margin:0;opacity:.8;color:light-dark(#111,#ddd);text-align:center;padding-bottom:10px}
+@media(max-aspect-ratio:3/4){.choices{grid-template-columns:minmax(0,1fr);gap:clamp(40px,8vh,90px)}}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+.menu{font:700 16px sans-serif;min-height:44px;padding:10px 14px;border:2px solid currentColor;border-radius:10px;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tuerca y los colores robados</h1>
+  <div class="tools">
+    <a class="menu" href="index.html">Menú</a>
+    <button id="bAtras" type="button">Atrás</button>
+    <button id="bAjustes" type="button" aria-expanded="false">Ajustes</button>
+  </div>
+</header>
+<main>
+  <div class="ajustes" id="ajustes">
+    <strong>Elegir mirando:</strong>
+    <button type="button" data-dw="0">Apagado</button>
+    <button type="button" data-dw="1000">1 s</button>
+    <button type="button" data-dw="1500">1,5 s</button>
+    <button type="button" data-dw="2500">2,5 s</button>
+    <button type="button" data-dw="4000">4 s</button>
+    <p>Mantén la mirada (o el cursor) sobre un botón y se elige solo cuando la barra azul se llena. Si su programa de control ocular ya hace clic al mirar, pon "Apagado" para que no se elija dos veces.</p>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <div class="choices" id="choices"></div>
+</main>
+<p class="note">Historia original escrita para Abel. También se puede elegir con clic o con las teclas 1 y 2.</p>
+
+<script>
+{
+const S = {
+  inicio:{cap:"Viernes por la noche",gris:false,
+    txt:"En el trastero de tu tío encuentras un cómic viejísimo. Lo abres. En la primera viñeta hay un robot pequeño y oxidado que te mira... y te guiña un ojo.",
+    say:"¡Por fin alguien me lee! Necesito ayuda. <b>¿Entras?</b>",
+    ops:[["Entrar en el cómic","dentro"],["Cerrarlo de golpe","cerrar"]]},
+  cerrar:{cap:"¡PLAF!",gris:false,
+    txt:"Cierras el cómic. Silencio. Y entonces, desde dentro, una vocecita:",
+    say:"Oye... que me has pillado la antena. Va en serio: el Doctor Grisáceo ha robado <b>todos los colores</b> de la ciudad.",
+    ops:[["Vale, voy","dentro"],["¿Y yo qué gano?","premio"]]},
+  premio:{cap:"Negociando",gris:false,
+    txt:"El robot se rasca la cabeza con un chirrido.",
+    say:"¿Qué ganas? Fama eterna, una capa... y un <b>bocadillo de chorizo</b>.",
+    ops:[["Por el bocadillo, entro","dentro"],["Me quedo en el sofá","sofa"]]},
+  sofa:{cap:"Final: el sofá gris",gris:true,fin:true,
+    txt:"Te quedas en el sofá. A los cinco minutos, el sofá se vuelve gris. Luego tu tío. Luego la pizza.",
+    say:"Bueno... por lo menos la pizza sigue sabiendo a pizza."},
+  dentro:{cap:"¡FLUUUSH!",gris:true,
+    txt:"Te absorbe la página y caes dentro de la viñeta. Todo es blanco y negro, hasta tus zapatillas.",
+    say:"Soy <b>Tuerca</b>. La torre del Doctor Grisáceo está al otro lado de la ciudad. ¿Cómo vamos?",
+    ops:[["Monopatín volador","monopatin"],["En metro","metro"]]},
+  monopatin:{cap:"A toda velocidad",gris:true,
+    txt:"El monopatín sale disparado... hacia arriba. Muy arriba.",
+    say:"¿Que cómo se frena? ¡Ni idea, lo compré de oferta!",
+    ops:[["Saltar a la chimenea","chimenea"],["Aterrizar en la puerta","timbre"]]},
+  metro:{cap:"Línea gris, parada final",gris:true,
+    txt:"En el vagón solo hay un pasajero: una paloma con gafas de sol leyendo el periódico.",
+    say:"¿Vais a la torre? Yo soy el jefe de seguridad. Os cuelo si me contáis <b>un chiste bueno</b>.",
+    ops:[["Chiste de iguanas","chisteok"],["Chiste de robots","chistemal"]]},
+  chisteok:{cap:"Tu turno",gris:true,
+    txt:"—¿Qué le dice una iguana a su hermana gemela? —¡Somos iguanitas! La paloma se ríe tanto que se le caen las gafas.",
+    say:"¡Ja, ja! ¡Pasad, pasad! Último piso.",
+    ops:[["Subir al último piso","villano"]]},
+  chistemal:{cap:"Tu turno",gris:true,
+    txt:"—¿Por qué fue el robot al médico? —Porque tenía un virus. Silencio total.",
+    say:"Ese chiste lo contaba mi abuelo. Y mi abuelo era <b>un huevo</b>.",
+    ops:[["Colarse a escondidas","villano"]]},
+  chimenea:{cap:"¡ACHÍS!",gris:true,
+    txt:"Bajas por la chimenea, estornudas con tanta fuerza que sales disparado... y aterrizas justo encima del Doctor Grisáceo.",
+    say:"¡Uf! ¿No sabéis llamar a la puerta?",
+    ops:[["Mirar alrededor","villano"]]},
+  timbre:{cap:"Ding-dong",gris:true,
+    txt:"Llamas al timbre. Abre el Doctor Grisáceo en pijama y zapatillas de conejito.",
+    say:"¿Sí? ¿Es por lo del paquete?",
+    ops:[["Entrar sin preguntar","villano"]]},
+  villano:{cap:"La guarida",gris:true,
+    txt:"El Doctor Grisáceo es bajito, con bata gris y bigote gris. A su lado, un bote gigante lleno de colores que brillan.",
+    say:"¡Nunca me quitaréis los colores! El mundo es mucho más <b>elegante</b> en gris.",
+    ops:[["Hacerle cosquillas","cosquillas"],["Preguntarle por qué","porque"]]},
+  cosquillas:{cap:"Final arcoíris",gris:false,fin:true,
+    txt:"Se ríe tanto que suelta el bote. ¡BOOM! Los colores explotan por toda la ciudad. Tuerca baila. Y tú despiertas en el sofá con el cómic en las manos...",
+    say:"...y los dedos manchados de <b>pintura azul</b>."},
+  porque:{cap:"Un momento serio",gris:true,
+    txt:"El Doctor Grisáceo se queda callado. Le tiembla el bigote.",
+    say:"Es que... de pequeño nadie me dejaba <b>los rotuladores</b>.",
+    ops:[["Prestarle tus rotuladores","amigo"],["Darle el bocadillo","bocadillo"]]},
+  amigo:{cap:"El mejor final",gris:false,fin:true,
+    txt:"Le das un rotulador naranja. Dibuja un sol torcido y sonríe. Devuelve todos los colores y se pone a dibujar el siguiente cómic...",
+    say:"...y el protagonista <b>eres tú</b>."},
+  bocadillo:{cap:"Final con chorizo",gris:false,fin:true,
+    txt:"Se lo come en tres bocados. Se le ponen los mofletes rojos: ¡el primer color ha vuelto! Y detrás, todos los demás.",
+    say:"Tuerca: ¿Ese bocadillo no era tu premio? Tú: Ser un héroe da mucha hambre... <b>a los demás</b>."}
+};
+const FIN_OPS=[["Empezar otra vez","@inicio"],["Volver a la última decisión","@atras"]];
+
+const $=i=>document.getElementById(i);
+const panel=$("panel"),box=$("choices");
+let st={n:"inicio",h:[],dw:1500};
+try{const v=+localStorage.getItem("abel-dwell");if(!isNaN(v)&&localStorage.getItem("abel-dwell")!==null)st.dw=v}catch(e){}
+
+function go(t){
+  if(t==="@inicio"){st.n="inicio";st.h=[]}
+  else if(t==="@atras"){if(st.h.length)st.n=st.h.pop()}
+  else{st.h.push(st.n);st.n=t}
+  draw();
+}
+function draw(){
+  const s=S[st.n];
+  panel.classList.toggle("gris",!!s.gris);
+  panel.innerHTML=`<div class="cap">${s.cap}</div><p class="txt">${s.txt}</p>${s.say?`<div class="say">${s.say}</div>`:""}${s.fin?`<div class="fin">FIN</div>`:""}`;
+  const ops=s.fin?FIN_OPS:s.ops;
+  box.style.setProperty("--n",ops.length);
+  box.innerHTML=ops.map((o,i)=>`<button class="choice" type="button" data-t="${o[1]}"><div class="bar"></div><span>${o[0]}</span></button>`).join("");
+  $("bAtras").disabled=!st.h.length;
+  stopDwell();
+}
+
+// Dwell: hold gaze/cursor on a button until the bar fills
+let cur=null,t0=0,raf=0;
+function stopDwell(){cancelAnimationFrame(raf);if(cur){cur.classList.remove("hot");cur.querySelector(".bar").style.width="0"}cur=null}
+function tick(now){
+  if(!cur)return;
+  const p=Math.min(1,(now-t0)/st.dw);
+  cur.querySelector(".bar").style.width=(p*100)+"%";
+  if(p>=1){const b=cur;b.classList.add("go");cur=null;setTimeout(()=>go(b.dataset.t),150);return}
+  raf=requestAnimationFrame(tick);
+}
+function hover(e){
+  const b=e.target.closest(".choice");
+  if(b===cur)return;
+  stopDwell();
+  if(!b||!st.dw)return;
+  cur=b;b.classList.add("hot");t0=performance.now();raf=requestAnimationFrame(tick);
+}
+document.addEventListener("pointermove",hover);
+document.addEventListener("pointerover",hover);
+document.addEventListener("pointerleave",stopDwell);
+box.addEventListener("click",e=>{const b=e.target.closest(".choice");if(b){stopDwell();go(b.dataset.t)}});
+document.addEventListener("keydown",e=>{const b=box.querySelectorAll(".choice")[+e.key-1];if(b)b.click()});
+$("bAtras").addEventListener("click",()=>go("@atras"));
+
+// Ajustes
+function marcar(){document.querySelectorAll("[data-dw]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.dw===st.dw))}
+$("bAjustes").addEventListener("click",()=>{const a=$("ajustes");a.classList.toggle("open");$("bAjustes").setAttribute("aria-expanded",a.classList.contains("open"))});
+$("ajustes").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;st.dw=+b.dataset.dw;try{localStorage.setItem("abel-dwell",st.dw)}catch(x){}marcar();stopDwell()});
+
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({n:st.n,h:st.h}));
+function start(d){if(d&&S[d.n]){st.n=d.n;st.h=Array.isArray(d.h)?d.h.filter(k=>S[k]):[]}marcar();draw()}
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turno de noche en El Último Km</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120d24;--panel:#0a0912;--ink:#f3f0ff;--mag:#ff3d7f;--cyan:#2ee6d6;--edge:#2a2150;--fill:rgba(46,230,214,.38)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 80% 0%,#3a1550 0%,var(--bg) 55%) fixed,var(--bg);color:var(--ink);font:500 18px/1.45 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;flex-wrap:wrap}
+h1{font:400 clamp(26px,4vw,42px)/1.05 Anton,Impact,sans-serif;letter-spacing:.02em;margin:0;color:var(--mag);text-shadow:0 0 18px rgba(255,61,127,.55)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools button{font:700 16px Inter,sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--cyan);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.tools button:disabled{opacity:.35}
+.tools button:focus-visible,.choice:focus-visible{outline:4px solid var(--mag);outline-offset:4px}
+main{flex:1;display:flex;flex-direction:column;gap:clamp(16px,3vh,32px);padding:8px clamp(12px,3vw,40px) clamp(16px,3vh,32px);max-width:1400px;width:100%;margin:0 auto}
+.panel{background:var(--panel);border:3px solid var(--edge);border-left:10px solid var(--mag);padding:clamp(18px,3vw,38px);flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:18px;box-shadow:0 0 40px rgba(255,61,127,.12)}
+.cap{align-self:flex-start;color:var(--cyan);font:400 clamp(20px,2.6vw,30px)/1.1 Anton,Impact,sans-serif;letter-spacing:.03em}
+.txt{font-size:clamp(22px,2.5vw,31px);line-height:1.38;margin:0;max-width:62ch}
+.say{align-self:flex-start;max-width:56ch;background:#f3f0ff;color:#120d24;border-radius:6px 26px 26px 26px;padding:14px 22px;font:700 clamp(21px,2.3vw,29px)/1.35 Inter,sans-serif}
+.say i{font-style:normal;color:#8a1f4a;display:block;font-size:.7em;margin-bottom:2px}
+.say b{color:var(--mag)}
+.fin{font:400 clamp(30px,5vw,56px)/1 Anton,Impact,sans-serif;color:var(--mag)}
+.choices{display:grid;grid-template-columns:repeat(var(--n,2),minmax(0,1fr));gap:clamp(48px,10vw,160px);min-height:clamp(160px,32vh,340px)}
+.choice{position:relative;overflow:hidden;border:4px solid var(--cyan);border-radius:22px;background:#1c1638;color:var(--ink);font:400 clamp(26px,3.6vw,46px)/1.1 Anton,Impact,sans-serif;letter-spacing:.02em;padding:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+.choice:nth-child(2){border-color:var(--mag);background:#2a1233}
+.choice .bar{position:absolute;inset:0;width:0;background:var(--fill);pointer-events:none}
+.choice span{position:relative}
+.choice.hot{box-shadow:0 0 0 4px #fff}
+.choice.go{background:var(--cyan);color:#120d24}
+.ajustes{display:none;background:var(--panel);border:2px solid var(--edge);border-radius:14px;padding:14px 18px;gap:12px;flex-wrap:wrap;align-items:center}
+.ajustes.open{display:flex}
+.ajustes button{font:700 18px Inter,sans-serif;min-height:54px;min-width:70px;padding:8px 16px;border:2px solid var(--cyan);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.ajustes button[aria-pressed=true]{background:var(--cyan);color:#120d24}
+.ajustes p{margin:0;width:100%;font-size:15px;opacity:.85}
+.note{font-size:14px;margin:0;opacity:.7;text-align:center;padding-bottom:10px}
+@media(max-aspect-ratio:3/4){.choices{grid-template-columns:minmax(0,1fr);gap:clamp(40px,8vh,90px)}}
+.menu{font:700 16px sans-serif;min-height:44px;padding:10px 14px;border:2px solid currentColor;border-radius:10px;color:inherit;text-decoration:none;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Turno de noche en El Último Km</h1>
+  <div class="tools">
+    <a class="menu" href="index.html">Menú</a>
+    <button id="bAtras" type="button">Atrás</button>
+    <button id="bAjustes" type="button" aria-expanded="false">Ajustes</button>
+  </div>
+</header>
+<main>
+  <div class="ajustes" id="ajustes">
+    <strong>Elegir mirando:</strong>
+    <button type="button" data-dw="0">Apagado</button>
+    <button type="button" data-dw="1000">1 s</button>
+    <button type="button" data-dw="1500">1,5 s</button>
+    <button type="button" data-dw="2500">2,5 s</button>
+    <button type="button" data-dw="4000">4 s</button>
+    <p>Mantén la mirada (o el cursor) sobre un botón y se elige solo cuando la barra se llena. Si el programa de control ocular ya hace clic al mirar, pon "Apagado" para que no se elija dos veces.</p>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+  <div class="choices" id="choices"></div>
+</main>
+<p class="note">Historia original escrita para Abel. También se puede elegir con clic o con las teclas 1 y 2.</p>
+
+<script>
+{
+const S = {
+  inicio:{cap:"Gasolinera El Último Km · 03:12",
+    txt:"Primer turno de noche. El encargado te ha dejado una nota pegada en la caja: «Si entra alguien raro, sonríe y cobra. Si entra alguien MUY raro, no le mires a los ojos. A ninguno de ellos.» Suena la campanilla. Entra un vikingo empapado.",
+    say:"<i>Vikingo</i>La contraseña del wifi. Tengo el drakkar en el surtidor 4 y el GPS no encuentra Noruega.",
+    ops:[["Darle la contraseña","wifi"],["«Solo para clientes»","clientes"]]},
+  wifi:{cap:"Error de conexión",
+    txt:"La contraseña es «encargadoguapo123». La dices en voz alta y algo dentro de ti muere. El vikingo se conecta. Un rayo violeta parte el techo en dos.",
+    say:"<i>Vikingo</i>Ups. Se ha conectado a la red equivocada. Esa era la de <b>Asgard</b>.",
+    ops:[["Mirar por el agujero","agujero"],["Seguir reponiendo patatas","patatas"]]},
+  clientes:{cap:"Política de empresa",
+    txt:"El vikingo suspira, compra un chicle de menta y paga con una moneda de oro del siglo IX. El datáfono la acepta. Eso te preocupa bastante más que el vikingo. Y entonces la puerta vuelve a sonar.",
+    say:"<i>Megafonía, sin que nadie la haya encendido</i>Atención: cliente procedente del año <b>2049</b> en caja uno.",
+    ops:[["Ver quién es","futuro"]]},
+  agujero:{cap:"Algo enorme",
+    txt:"Por el agujero asoma un ojo del tamaño de un autobús. Parpadea. Una voz que hace vibrar hasta tus empastes:",
+    say:"<i>La voz</i>HOLA. ¿TENÉIS <b>CARGADORES DE USB-C</b>?",
+    ops:[["«Sí, pasillo 3»","gigante"],["«Solo micro-USB»","microusb"]]},
+  patatas:{cap:"No es mi problema",
+    txt:"Decides que el techo no entra en tu contrato. Repones patatas sabor jamón. Luego las de barbacoa. Cuando levantas la vista, la gasolinera entera flota en el espacio, rodeada de estrellas. El aire acondicionado sigue funcionando, eso sí. Suena la campanilla.",
+    ops:[["Atender al cliente","futuro"]]},
+  gigante:{cap:"Pago aceptado",
+    txt:"Una mano gigantesca baja por el techo y se lleva el pasillo 3 entero. A cambio deja en el mostrador un planeta del tamaño de una pelota de tenis, con océanos, nubes y una ciudad diminuta. Alguien dentro te saluda.",
+    ops:[["Guardarlo en la caja","futuro"]]},
+  microusb:{cap:"Juzgado por un dios",
+    txt:"Silencio cósmico. El ojo te mira de arriba abajo.",
+    say:"<i>La voz</i>¿MICRO-USB? ¿EN QUÉ AÑO VIVÍS? <b>QUÉ VERGÜENZA.</b>",
+    ops:[["Fingir que no ha pasado","futuro"]]},
+  futuro:{cap:"Visita inesperada",
+    txt:"Entras tú. Tú con cuarenta años, barba de tres días y una chaqueta de pana con lentejuelas, objetivamente horrible. Jadeas como si vinieras corriendo desde 2049.",
+    say:"<i>Tú del futuro</i>No hay tiempo. Pase lo que pase, <b>NO vendas la última lata de Turbo Mango</b>.",
+    ops:[["«¿Qué llevas puesto?»","chaqueta"],["«¿Por qué?»","porque"]]},
+  chaqueta:{cap:"Una conversación incómoda",
+    txt:"Te mira ofendido, como solo puede mirarte uno mismo.",
+    say:"<i>Tú del futuro</i>Fue un regalo. Tuyo. Bueno, mío. Ya lo entenderás. <b>Tú no la compres.</b>",
+    ops:[["Ver quién entra ahora","gato"]]},
+  porque:{cap:"La explicación",
+    txt:"Tu yo del futuro te agarra de los hombros.",
+    say:"<i>Tú del futuro</i>Quien se la beba se convierte en emperador del universo. Y el siguiente cliente es...",
+    ops:[["Ver quién entra","gato"]]},
+  gato:{cap:"03:47 · Cliente VIP",
+    txt:"Campanilla. Tu yo del futuro grita y se deshace en píxeles. Entra un gato con traje gris, gafas de pasta y maletín. Salta al mostrador sin mirarte. Solo queda una lata de Turbo Mango en la nevera.",
+    say:"<i>Gato</i>Soy el señor Bigotes, consejero delegado de MiauCoin. Una Turbo Mango. <b>La última.</b>",
+    ops:[["Vendérsela","emperador"],["«No nos quedan»","mentira"]]},
+  emperador:{cap:"Final: Su Majestad Bigotes",fin:true,
+    txt:"El gato bebe. Crece. Le sale una corona. A los diez minutos, todas las teles del planeta anuncian que la Tierra pertenece al Imperio Felino y que los lunes quedan prohibidos por decreto. Sinceramente, no está tan mal.",
+    say:"<i>Emperador Bigotes</i>Por tu buen servicio, te nombro <b>Ministro de Patatas</b>."},
+  mentira:{cap:"Mala idea",
+    txt:"El gato entrecierra los ojos. Sin dejar de mirarte, empuja tu bolígrafo hasta el borde del mostrador. Lo tira al suelo. Muy despacio.",
+    say:"<i>Gato</i>Muy bien, humano. <b>Juguemos.</b>",
+    ops:[["Piedra, papel o tijera","ppt"],["Bebértela tú","bebertela"]]},
+  ppt:{cap:"Uno, dos, tres",
+    txt:"Tú sacas piedra. Él saca «garra». No sabías que existía garra. Has perdido. Pero ganar le aburre tanto que se hace un ovillo encima del datáfono y se duerme al instante.",
+    ops:[["Abrirle el maletín","maletin"],["Dejarle dormir","encargado"]]},
+  maletin:{cap:"Final: el contenido del maletín",fin:true,
+    txt:"Dentro no hay dinero. Hay deberes. Miles. Una etiqueta dice: «Deberes de matemáticas de todos los estudiantes del universo». El gato abre un ojo.",
+    say:"<i>Gato</i>Enhorabuena. <b>Ahora son tuyos.</b>"},
+  encargado:{cap:"Final: contratado",fin:true,
+    txt:"Amanece. Llega el encargado. Mira el techo, el vikingo dormido en lo que queda del pasillo 3, el planeta en la caja y el gato roncando sobre el datáfono. Te mira a ti.",
+    say:"<i>Encargado</i>Has sobrevivido a tu primera noche. Mañana te toca <b>el turno de los dinosaurios</b>."},
+  bebertela:{cap:"Glup",
+    txt:"Te bebes la lata de un trago. Sabe a mango y a responsabilidad. Te sale una capa. El gato se arrodilla. El universo entero se arrodilla. Hasta el datáfono hace una reverencia. Toca firmar tu primer decreto.",
+    ops:[["Prohibir los exámenes","examenes"],["Wifi gratis universal","wifigratis"]]},
+  examenes:{cap:"Final: el reinado más corto",fin:true,
+    txt:"Prohibes los exámenes en toda la galaxia. Los profesores de cuarenta mil planetas se organizan por un grupo de WhatsApp y te derrocan en veinte minutos.",
+    say:"<i>Historiadores galácticos</i>Récord absoluto. Y aun así, <b>mereció la pena</b>."},
+  wifigratis:{cap:"Final: Emperador del Wifi",fin:true,
+    txt:"Wifi gratis y sin contraseña en todo el universo. Las guerras se acaban porque todo el mundo está ocupado viendo vídeos. Tu yo del futuro reaparece, esta vez con una chaqueta todavía peor.",
+    say:"<i>Tú del futuro</i>Vale. Esto no lo vi venir. <b>Buen trabajo.</b>"}
+};
+const FIN_OPS=[["Empezar otra vez","@inicio"],["Volver a la última decisión","@atras"]];
+
+const $=i=>document.getElementById(i);
+const panel=$("panel"),box=$("choices");
+let st={n:"inicio",h:[],dw:1500};
+try{const r=localStorage.getItem("abel-dwell");if(r!==null&&!isNaN(+r))st.dw=+r}catch(e){}
+
+function go(t){
+  if(t==="@inicio"){st.n="inicio";st.h=[]}
+  else if(t==="@atras"){if(st.h.length)st.n=st.h.pop()}
+  else{st.h.push(st.n);st.n=t}
+  draw();
+}
+function draw(){
+  const s=S[st.n];
+  panel.innerHTML=`<div class="cap">${s.cap}</div><p class="txt">${s.txt}</p>${s.say?`<div class="say">${s.say}</div>`:""}${s.fin?`<div class="fin">FIN</div>`:""}`;
+  const ops=s.fin?FIN_OPS:s.ops;
+  box.style.setProperty("--n",ops.length);
+  box.innerHTML=ops.map(o=>`<button class="choice" type="button" data-t="${o[1]}"><div class="bar"></div><span>${o[0]}</span></button>`).join("");
+  $("bAtras").disabled=!st.h.length;
+  stopDwell();
+}
+
+let cur=null,t0=0,raf=0;
+function stopDwell(){cancelAnimationFrame(raf);if(cur){cur.classList.remove("hot");cur.querySelector(".bar").style.width="0"}cur=null}
+function tick(now){
+  if(!cur)return;
+  const p=Math.min(1,(now-t0)/st.dw);
+  cur.querySelector(".bar").style.width=(p*100)+"%";
+  if(p>=1){const b=cur;b.classList.add("go");cur=null;setTimeout(()=>go(b.dataset.t),150);return}
+  raf=requestAnimationFrame(tick);
+}
+function hover(e){
+  const b=e.target.closest?.(".choice");
+  if(b===cur)return;
+  stopDwell();
+  if(!b||!st.dw)return;
+  cur=b;b.classList.add("hot");t0=performance.now();raf=requestAnimationFrame(tick);
+}
+document.addEventListener("pointermove",hover);
+document.addEventListener("pointerover",hover);
+document.addEventListener("pointerleave",stopDwell);
+box.addEventListener("click",e=>{const b=e.target.closest(".choice");if(b){stopDwell();go(b.dataset.t)}});
+document.addEventListener("keydown",e=>{const b=box.querySelectorAll(".choice")[+e.key-1];if(b)b.click()});
+$("bAtras").addEventListener("click",()=>go("@atras"));
+
+function marcar(){document.querySelectorAll("[data-dw]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.dw===st.dw))}
+$("bAjustes").addEventListener("click",()=>{const a=$("ajustes");a.classList.toggle("open");$("bAjustes").setAttribute("aria-expanded",a.classList.contains("open"))});
+$("ajustes").addEventListener("click",e=>{const b=e.target.closest("[data-dw]");if(!b)return;st.dw=+b.dataset.dw;try{localStorage.setItem("abel-dwell",st.dw)}catch(x){}marcar();stopDwell()});
+
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({n:st.n,h:st.h}));
+function start(d){if(d&&S[d.n]){st.n=d.n;st.h=Array.isArray(d.h)?d.h.filter(k=>S[k]):[]}marcar();draw()}
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
